@@ -1,0 +1,172 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\hypersetup{hidelinks}
+\setlist{nosep,leftmargin=*}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{Does Normal Operating-Mode Coverage Reduce False Alarms in IoT Anomaly Detection? A Controlled Smart-Home Device Study}
+\author{\IEEEauthorblockN{Francisca Cavieres Rojas and Juan Iturbe}\IEEEauthorblockA{Department of Computer Engineering\\Universidad de Santiago de Chile (USACH)\\Santiago, Chile}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Anomaly detectors deployed in Internet of Things (IoT) environments may flag legitimate activity as suspicious when normal operating conditions are absent from their training traffic. A large benign dataset does not necessarily cover important device modes, such as idle operation, active streaming, or user-triggered interactions. Previous IoT datasets document diverse operating states and traffic collection settings, while work on adaptive anomaly detection shows the difficulty of handling changing legitimate behaviour. However, the effect of training-mode coverage should be distinguished from the effect of training-data quantity. This proposal asks whether, at equal amounts of normal training traffic, greater operating-mode coverage reduces false alarms without a practically relevant reduction in attack detection. A controlled pilot will use one authorized laboratory IoT device. Two training conditions will contain equal numbers of comparable benign traffic windows but differ in represented operating modes. The same anomaly-detection algorithm, feature pipeline, calibration rule, and independent test sessions will be used. False-alarm frequency and attack-detection rate will be assessed using predeclared definitions and a detection-loss margin. Repeated sampling and session-aware analysis will quantify uncertainty. The anticipated contribution is device-level evidence about benign training coverage, not a universal dataset ranking.
+\end{abstract}
+\begin{IEEEkeywords}
+Internet of Things, smart home, operating modes, normal traffic, anomaly detection, false-positive rate, experimental design.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Smart-home devices generate network traffic under different legitimate operating conditions. A camera, for instance, may communicate periodically while idle, stream media when activated, and exchange additional messages during user interaction. Intrusion detection systems must distinguish malicious activity from these legitimate changes. An anomaly detector trained only on idle traffic could treat a later video stream as unusual even though it is a normal function of the device. Consequently, the number of training observations and the variety of normal behaviours represented by those observations are different properties.
+
+Work on IoT device profiling has explicitly distinguished powered-on, idle, active, and interaction stages \cite{dadkhah_towards_2022}. Other cybersecurity datasets capture normal and malicious traffic in a home-like laboratory \cite{nack_aci-iot-2023_2024}, or report attack-free intervals in an occupied home's Zigbee network \cite{lourme_zbds2023_2023}. These studies provide useful descriptions of data collection, but they do not by themselves isolate the effect of operating-mode coverage while holding the amount of benign training traffic constant. Broader surveys also emphasize that dataset composition and evaluation context matter \cite{ring_survey_2019,dekeersmaeker_survey_2023,alex_comprehensive_2023}.
+
+The challenge is related to, but distinct from, temporal concept drift. Existing work examines adaptation when legitimate IoT traffic changes over time \cite{xu_concept_drift_2024}; research on adaptive smart-home detection similarly recognizes changes in users, devices, and automation routines \cite{heartfield_selfconfig_2020}. The present proposal instead isolates a controlled \emph{coverage difference at training time}: both conditions are evaluated against the same subsequently observed benign modes and the same attack sessions. The experimental comparison therefore tests a narrower proposition than whether adaptive detection is effective in general.
+
+\textbf{Research gap.} Although the literature recognizes heterogeneous benign IoT behaviour and the need to respond to changing conditions, the effect of \emph{which normal operating modes are represented in training}, independent of the \emph{quantity of training data}, remains insufficiently isolated for the proposed device-level setting. The reviewed sources do not establish that the exact equal-volume, shared-test comparison specified here has not been performed elsewhere; a focused search will be maintained to assess this boundary. The contribution proposed is a reproducible within-device experiment on the effect of mode coverage on false alarms, subject to maintaining detection of actual attacks.
+
+\subsection{Research question}
+At an equal amount of normal training traffic, does covering more operating modes reduce false alarms without a practically relevant deterioration in detection capability?
+
+\subsection{Working hypothesis}
+With the same amount of normal training traffic, the detector trained with greater operating-mode coverage will generate fewer false alarms, without a practically relevant decrease in the attack-detection rate.
+
+\subsection{Objectives and expected contribution}
+The general objective is to experimentally assess whether greater coverage of a device's normal operating modes in benign training traffic reduces false alarms while preserving attack-detection capability, at a fixed training-data volume. The specific objectives are to: (i) identify and operationally document distinct benign modes for a laboratory IoT device; (ii) construct lower- and higher-coverage training sets containing equal quantities of comparable benign observations; (iii) train the same detector under controlled conditions and evaluate both variants using independent shared sessions; (iv) compare false-alarm and detection outcomes against predeclared decision criteria; and (v) assess repeatability through replicated sampling, with extension to other devices only after the pilot. The expected output is a documented controlled comparison, not a new detection algorithm or a general-purpose dataset-quality scale.
+
+\section{Literature Review}
+\subsection{From dataset characterization to normal-mode coverage}
+The earlier phase of this project surveyed IoT cybersecurity datasets and found considerable heterogeneity in benign activity, collection environments, protocols, temporal structure, and annotation. These dimensions remain relevant as context, but the present research concentrates on \emph{coverage of legitimate operating modes within a single device}. The comprehensive review by De Keersmaeker et al. classifies public IoT network-security datasets for different research needs \cite{dekeersmaeker_survey_2023}; Alex et al. also compare capture conditions, device heterogeneity, and benign/attack composition \cite{alex_comprehensive_2023}. Neither classification should be treated as an experimental demonstration that adding normal modes lowers false alarms at equal training size.
+
+Dadkhah et al. explicitly characterize IoT devices in powered-on, idle, active, and interaction stages \cite{dadkhah_towards_2022}. This supplies a concrete precedent for mode annotation, though those stages are not necessarily mutually exclusive or appropriate for every device. ACI-IoT-2023 records benign and attack traffic in a laboratory emulating a home \cite{nack_aci-iot-2023_2024}; ZBDS2023 contributes realistic Zigbee observations with intervals free from attacks \cite{lourme_zbds2023_2023}. These dataset studies establish that normal traffic can be observed in markedly different conditions, but their reported designs do not directly estimate the causal contrast proposed here. The proposed modes will therefore be defined from the chosen device's verifiable functions, rather than imposed from a generic list. Deakin IoT Traffic documents idle and interaction states together with time-stamped metadata, offering another example of the feasibility and limitations of explicit mode annotation \cite{pasquini_deakin_iot_2025}.
+
+\subsection{False alarms, changes in legitimate behaviour, and detector evaluation}
+Heartfield et al. develop a smart-home IDS that adapts to changing user and environment conditions \cite{heartfield_selfconfig_2020}. Xu et al. study concept drift in IoT anomaly detection and adaptation to changing normal data \cite{xu_concept_drift_2024}. These contributions explain why a static model can struggle when normal activity changes, but adaptation across time is not equivalent to experimentally varying the baseline's initial mode coverage. The present study will hold the test sessions fixed to isolate that difference. Rocher et al. also distinguish an incomplete legitimate-behaviour model from subsequent system drift; the proposed baseline-coverage contrast tests the former mechanism without treating all distribution changes as temporal drift \cite{rocher_iohmm_2021}.
+
+Evaluation choices also matter. Iturbe-Araya and Rif\`a-Pous examine how optimization metrics alter unsupervised anomaly-detection conclusions on imbalanced smart-home datasets \cite{iturbe_metrics_2025}. Their findings support predefining how false alarms and detection are measured; they do not determine the direction or magnitude of the mode-coverage effect. The threshold or calibration policy must therefore be fixed independently of the final test set.
+
+\subsection{Critical synthesis and experimental gap}
+Table~\ref{tab:gap} distinguishes the evidence available from the targeted experimental contrast. The comparison is deliberately about the \emph{scope of each study's contribution}, not a claim that the existing work is invalid or that its authors should have performed the proposed experiment.
+
+\begin{table*}[!t]
+\caption{Evidence supporting the problem and the remaining controlled comparison}\label{tab:gap}\centering\scriptsize
+\begin{tabularx}{\textwidth}{p{2.45cm}p{3.7cm}Y}
+\toprule
+\textbf{Reference / approach}&\textbf{Relevant finding or contribution}&\textbf{What remains to be examined for this project}\\
+\midrule
+Dadkhah et al. \cite{dadkhah_towards_2022}: device profiling & Captures distinct device states and interaction contexts. & Does equal-volume normal training covering more such states reduce false alarms under shared tests?\\
+ACI-IoT-2023 \cite{nack_aci-iot-2023_2024} and ZBDS2023 \cite{lourme_zbds2023_2023}: traffic datasets & Provide different benign collection settings and observation modes. & Their existence does not isolate mode coverage from data volume and other dataset differences.\\
+Heartfield et al. \cite{heartfield_selfconfig_2020}; Xu et al. \cite{xu_concept_drift_2024}: adaptation & Address changing legitimate conditions and anomaly-detection adaptation. & Training-time coverage effect under an unchanged model and identical independent tests.\\
+Iturbe-Araya and Rif\`a-Pous \cite{iturbe_metrics_2025}: metric selection & Show that metric choices affect the interpretation of anomaly-detector results. & Predeclared false-alarm and detection criteria for a controlled mode-coverage intervention.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The experiment does not require concluding that every device has a fixed universal set of modes. It tests an explicit, device-specific set of normal operations, while recording how they were induced and confirmed. Moreover, reducing false alarms could be trivial if a detector simply becomes less sensitive to all anomalies. The hypothesis therefore joins the false-alarm outcome to a second requirement: no practically relevant loss of attack detection.
+
+
+\section{Research Methodology}
+\subsection{Study design, observation unit and inference scope}
+This study uses a paired, controlled, within-device experiment. The independent variable is benign operating-mode \emph{coverage in training}: a lower-coverage condition ($L$) versus a higher-coverage condition ($H$), under equal training-window counts $N$. The main response is the rate of false-alarm \emph{episodes per benign hour}; attack-window detection rate and window-level false-positive rate are complementary outcomes. A \emph{window} is an individual feature observation; a \emph{capture session} is the unit of partition and resampling; the initial inference is limited to the selected device, its tested modes and collection setting. Separate device replication is required before claiming cross-device applicability. The detector estimates normality from benign observations without attack labels as training targets; this is a benign-only or one-class training design, sometimes described more broadly as unsupervised anomaly detection.
+
+The procedure has six linked steps. Their names and order match the Jupyter notebook, \texttt{notebooks/Mode\_Coverage\_Protocol.ipynb}, in the accompanying project. Each stage specifies its input, operation and output, making it possible to follow evidence from collection to an exported result. The laboratory experiment will be performed on authorized network infrastructure; the present reproducibility check uses artificially generated data, which cannot establish the empirical hypothesis.
+
+\subsection{Step 1 --- Capture specification and source/observation schema}
+\textbf{Input:} an authorized IoT device, its documented legitimate functions, independent event annotations and timestamped network captures. A mode will be defined by externally verifiable device actions (for example, idle, active function and user interaction), rather than by the detector's post hoc clustering. The capture log will record the device and firmware, capture point, clock reference, session boundaries, mode transitions, background conditions and legally authorized attack intervals. \textbf{Operation:} construct non-overlapping, fixed-duration windows and extract a fixed set of flow/volume features; discard corrupted windows, windows overlapping ambiguous mode transitions and sessions lacking trustworthy labels. An observable record is a window, not an independent experimental replicate. \textbf{Output:} an immutable session inventory and a manifest with \texttt{session\_id}, \texttt{mode}, \texttt{split}, \texttt{time}, \texttt{attack\_interval} and feature columns. Raw private traffic will remain on authorized infrastructure; public outputs will use derived or synthetic features without user identifiers. The source, acquisition dates and version will be recorded with the actual laboratory collection.
+
+For the executable pipeline check, the notebook creates synthetic \texttt{idle}, \texttt{stream} and \texttt{interaction} modes, with a deterministic generator and a ten-second window. These are \emph{demonstration assumptions}, not measurements of the laboratory device. The synthetic schema has three artificial features (packet count, kilobytes and remote fraction) solely to exercise the pipeline.
+
+\subsection{Step 2 --- Equal-size training conditions}
+\textbf{Input:} eligible benign training sessions from Step 1. \textbf{Operation:} build $L$ with a restricted subset of validated modes and $H$ with the same baseline mode plus additional validated modes, using the same $N$ non-overlapping feature windows. The experiment records per-mode allocations and sampled session IDs; neither condition receives observations from calibration or final test sessions. A priori coverage is the number and identity of externally validated modes, \emph{not} a larger raw traffic volume. The comparison necessarily changes the allocation of windows among modes; repeated mode allocations and per-mode outcomes will make this trade-off explicit. \textbf{Output:} training manifests with counts and reproducible sampling seeds. For the synthetic engineering check, $N=240$ windows, with only idle data in $L$ and an equal three-mode allocation in $H$.
+
+\subsection{Step 3 --- Controlled model fitting}
+\textbf{Input:} the $L$ and $H$ training manifests. \textbf{Operation:} independently fit the same fixed feature extraction, scaler and anomaly detector to each condition. The reproducible baseline is Isolation Forest with 200 trees, maximum subsample size 128 and a fixed random seed; feature scaling is fitted using the corresponding training split only. These settings are an operational starting protocol, not a claim that Isolation Forest is optimal. No attack labels, calibration sessions or test observations enter model fitting. \textbf{Output:} two comparable models and audit records of software versions, feature schema, parameters and seeds.
+
+\subsection{Step 4 --- Independent calibration}
+\textbf{Input:} a \emph{common}, benign-only calibration set from capture sessions entirely separate from training and final testing. \textbf{Operation:} choose a decision threshold using the same predeclared rule for both models: the 95th percentile of anomaly scores on this shared calibration set, fitted separately for $L$ and $H$. The percentile is a declared calibration design choice rather than an empirical optimum; calibration labels from attack sessions are not used. Separate thresholds allow comparable calibration false-alarm budgets, but their values may differ because model score scales differ. \textbf{Output:} two frozen thresholds and their calibration audit. Sensitivity to a common absolute threshold may be examined separately without replacing the primary analysis.
+
+\subsection{Step 5 --- Shared test sessions and paired outcomes}
+\textbf{Input:} independent benign sessions containing all validated modes and a separate set of authorized, independently annotated attack sessions. \textbf{Operation:} apply both frozen models to the \emph{same} test observations. A false-positive window is a benign test window above the threshold. Contiguous positive windows within each session constitute one alarm episode; dividing these episodes by benign observation hours gives the primary false-alarm rate. Attack detection is measured over independently labelled attack windows as $\mathrm{TPR}=TP/(TP+FN)$; window-level $\mathrm{FPR}=FP/(FP+TN)$ is also reported. Per-mode false alarms and, when appropriate, episode-level attack detection check whether aggregate results obscure localized failures. \textbf{Output:} a session-level paired outcomes table, not an average across pseudo-independent windows.
+
+\subsection{Step 6 --- Session-level uncertainty and article exports}
+\textbf{Input:} session-level paired outcomes from Step 5. \textbf{Operation:} calculate $\Delta_F=FA_{H}/h-FA_{L}/h$, where $FA/h$ is false-alarm episodes per benign hour, and $\Delta_D=\mathrm{TPR}_H-\mathrm{TPR}_L$. Resample independent benign and attack sessions separately, preserving pairing of $L$ and $H$ within every sampled session, and report uncertainty intervals. The preregistered operational tolerance for a practically relevant decline in attack detection is $\delta=0.05$ in absolute TPR (five percentage points); this is a conservative study decision to be evaluated in light of laboratory safety needs, not a universal security standard. A directional improvement requires the upper uncertainty bound for $\Delta_F$ to be negative, and preservation requires the lower bound for $\Delta_D$ to be greater than $-\delta$. Results not meeting both criteria will be described as contrary or inconclusive, rather than as support. The protocol will report the observed estimates even when the uncertainty is large. \textbf{Output:} reproducible \LaTeX{} table and vector PDF figure with the relevant units, plus a machine-readable audit file.
+
+The notebook identifies every code cell with the corresponding step above and exports \texttt{results/synthetic\_summary.tex} and \texttt{results/synthetic\_alarm\_rate.pdf}. Those outputs are a \emph{synthetic computational pipeline check} and cannot be interpreted as device-level experimental results. The actual analysis will execute the same operations on the authorized recorded sessions after a new source inventory and pre-test protocol freeze.
+
+\subsection{Validity safeguards and feasibility}
+The same final sessions, fixed observation schema and shared calibration policy control several obvious sources of bias. Session-level separation reduces leakage from adjacent windows. Distinct training-mode allocations may change the amount of evidence within a mode, so this trade-off will be recorded and studied using repeated draws. Operating modes may be correlated with time of day, network congestion and firmware state; external logs and capture context will be used to detect such confounding. Thresholds chosen using final-test performance, uncertain attack labels, and insufficient independent sessions would invalidate the joint detection-preservation claim. Where the sample is too small, intervals will be shown without a definitive positive inference. The controlled pilot can support only a device- and scenario-specific conclusion; further devices must be analyzed separately before comparing effects across models or homes.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[node distance=3.2mm and 2.3mm,st/.style={draw,rounded corners,align=center,text width=.138\textwidth,minimum height=23mm,font=\scriptsize},arr/.style={-{Latex[length=2mm]},thick}]
+\node[st] (a) {\textbf{1. Capture specification}\\Device / sessions\\Mode and attack logs};
+\node[st,right=of a] (b) {\textbf{2. Matched training}\\L vs H\\same $N$ windows};
+\node[st,right=of b] (c) {\textbf{3. Model fitting}\\Same features\\same algorithm};
+\node[st,right=of c] (d) {\textbf{4. Calibration}\\Shared benign sessions\\fixed rule};
+\node[st,right=of d] (e) {\textbf{5. Paired tests}\\Shared benign and attack\\independent sessions};
+\node[st,right=of e] (f) {\textbf{6. Exports}\\Session intervals\\PDF and table};
+\foreach \i/\j in {a/b,b/c,c/d,d/e,e/f}{\draw[arr] (\i)--(\j);}
+\end{tikzpicture}
+\caption{Activity 3 protocol. Each box corresponds to a same-named Jupyter notebook section with declared inputs, operations and outputs. The current execution uses synthetic features only.}\label{fig:workflow}
+\end{figure*}
+
+
+\section{Results: Synthetic Pipeline Check}
+The executable Jupyter notebook verifies that both conditions can be assembled, fitted, calibrated, evaluated on identical held-out sessions, and summarized in LaTeX/PDF outputs. \textbf{The figures below are generated from artificial distributions; they are not IoT laboratory measurements, a completed pilot, or evidence for or against the research hypothesis.} Their purpose is to demonstrate reproducible calculation and article integration, as required at the protocol-development stage. The real experiment will replace the synthetic input while preserving the six-step workflow and its locked evaluation rules.
+
+\begin{table}[!t]
+\caption{Synthetic pipeline check: exported by notebook Step 6 (not empirical findings)}\label{tab:synthetic}
+\centering\scriptsize\input{results/synthetic_summary.tex}
+\end{table}
+\begin{figure}[!t]
+\centering\includegraphics[width=.97\columnwidth]{results/synthetic_alarm_rate.pdf}
+\caption{Artificial-data debugging output exported by notebook Step 6; no inference about real IoT traffic is warranted.}\label{fig:synthetic}
+\end{figure}
+
+The synthetic generator does not encode a favorable outcome: the higher-coverage condition can show more alarms despite higher synthetic attack sensitivity. Such an outcome is acceptable for a pipeline check. On genuine data, support would require \emph{both} a lower paired false-alarm rate and a detection-rate decline smaller than the declared margin, with uncertainty assessed at the session rather than the window level.
+
+\section{Expected Contribution and Scope}
+The planned contribution is an interpretable experimental test of whether benign-mode coverage matters beyond training-data quantity for one IoT device. It may provide evidence about false alarms associated with omitted legitimate activity and the trade-off with attack detection. A failure to show improvement, or an observed detection loss beyond the prespecified tolerance, would also be informative. Neither outcome establishes a universal requirement for every IoT device. The earlier corpus of 18 primary dataset/testbed publications, identified through Scopus and IEEE Xplore and screened in Rayyan, remains a \emph{scoping literature resource}; its six-dimension appraisal and twelve candidate criteria are not used as the main experimental endpoint. Any new focused search on mode coverage will be documented separately rather than silently added to or retroactively recounted within that historical corpus.
+
+\section{Conclusion}
+This proposal narrows an earlier dataset-suitability investigation to one testable source of potential false alarms: insufficient coverage of benign device operating modes during anomaly-detector training. Holding the number of training windows constant while varying coverage and reusing the same independent test sessions allows a controlled comparison. The intended claim is deliberately two-part: false alarms should decline without a practically relevant loss of attack detection. Defining those outcomes and the acceptable loss before running the pilot is essential to the credibility of the result. Additional devices may be examined only as separate replications after the single-device protocol is feasible.
+
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{screening}
+\clearpage
+\appendices
+
+\section{Research Coherence Matrix}\label{app:coherence}
+\begin{table*}[!t]
+\caption{Alignment of objectives, notebook steps, reproducible outputs and interpretation}\label{tab:coherence}\centering\scriptsize
+\begin{tabularx}{\textwidth}{p{2.15cm}p{3.25cm}p{3.4cm}Y}
+\toprule
+\textbf{Question / objective}&\textbf{Method and notebook mapping}&\textbf{Evidence generated}&\textbf{Interpretation rule}\\
+\midrule
+Question / hypothesis & Steps 2--6, fixed $N$, shared tests & Paired $\Delta_F$, $\Delta_D$ and session intervals & Lower false alarms and detection preservation ($\Delta_D>-0.05$) must hold together.\\
+Obj. 1: identify modes & Step 1; recorded actions and sessions & Mode/event manifest and externally supported definitions & Every included mode must be verifiable independently of model scores.\\
+Obj. 2: create training sets & Step 2; controlled sampling & Training manifest (CSV) & Same $N$; differing mode coverage, transparent allocations.\\
+Obj. 3: train and test detector & Steps 3--5; same pipeline and tests & Models, fixed calibration thresholds, per-session outcomes & No train/calibration/test session overlap.\\
+Obj. 4: evaluate false alarms and detection & Steps 5--6; paired analysis & Exported LaTeX table and PDF figure & Synthetic outputs demonstrate computation only; real inference requires actual data.\\
+Obj. 5: assess repeatability & Step 6; resampling independent sessions & JSON audit and uncertainty intervals & No claim based on windows as independent replicates or a single generalized device.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Primary Publication Venue}\label{app:venue}
+The preliminary target remains \emph{IEEE Internet of Things Journal}. Its official scope includes IoT applications, communication technologies, security and testbeds (\url{https://ieee-iotj.org/guidelines-for-authors/}). Fern\'andez-Morales et al. present an IoT intrusion-detection literature review in that journal \cite{fernandez_morales_deep_learning_iot_slr_2026}. The revised project is aligned through its IoT-security setting and reproducible experimental question, although its empirical, single-device scope requires re-evaluation against the journal's expectations once results are obtained. The IEEE conference template is retained because it is required for this coursework.
+
+\section{Protocol Evolution and Rationale}\label{app:changes}
+The earlier paper formulated a documentary assessment of desirable IoT dataset characteristics. Supervisor feedback narrowed its empirical target to one property: the coverage of legitimate operating modes under a fixed benign training volume. Accordingly, the main outcome changes to paired false-alarm frequency with detection preservation. The previously screened dataset corpus remains background evidence rather than the experimental sample. This Activity 3 version formalizes a six-step executable protocol, clarifies the observation and session units, fixes a calibration rule and a transparent non-inferiority tolerance, and introduces a synthetic notebook-to-article export to demonstrate reproducibility. No synthetic output is interpreted as real-world evidence or as a test of the final hypothesis.
+\end{document}

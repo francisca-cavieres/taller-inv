@@ -1,0 +1,35 @@
+{
+  "synthetic_only": true,
+  "seed": 20261204,
+  "window_seconds": 10,
+  "N_per_condition": 240,
+  "thresholds": {
+    "L": 0.7658087040989648,
+    "H": 0.556922526058859
+  },
+  "summary": {
+    "FPR_L": 0.0,
+    "TPR_L": 0.0,
+    "FAhr_L": 0.0,
+    "FPR_H": 0.06833333333333333,
+    "TPR_H": 1.0,
+    "FAhr_H": 23.1,
+    "delta_FAhr": 23.1,
+    "delta_FPR": 0.06833333333333333,
+    "delta_TPR": 1.0
+  },
+  "session_bootstrap_intervals": {
+    "delta_FAhr": [
+      17.1,
+      29.557499999999997
+    ],
+    "delta_FPR": [
+      0.05,
+      0.08833333333333333
+    ],
+    "delta_TPR": [
+      1.0,
+      1.0
+    ]
+  }
+}
