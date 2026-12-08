@@ -8,8 +8,7 @@
 - `notebooks/Mode_Coverage_Protocol.ipynb`
 - `requirements.txt`
 
-## Corrección
-La ruta original `../results/synthetic_summary.tex` se resolvía solo compilando desde `article/`. En esta versión el archivo principal está en la raíz y se usa:
+
 
 ```latex
 \centering\scriptsize\input{results/synthetic_summary.tex}
@@ -25,8 +24,5 @@ pdflatex -interaction=nonstopmode -halt-on-error Actividad3_Protocolo_Modos_Norm
 pdflatex -interaction=nonstopmode -halt-on-error Actividad3_Protocolo_Modos_Normales.tex
 ```
 
-Si se sube a Overleaf, establecer `Actividad3_Protocolo_Modos_Normales.tex` como archivo principal. Subir también la carpeta `results/` completa. No basta con subir solo el .tex.
-
 El cuaderno Jupyter regenera los dos resultados sintéticos. Estas salidas no son resultados de laboratorio ni prueban la hipótesis.
 
-El enlace real al repositorio privado de GitHub todavía debe agregarse a Section III; no se inventó una URL.
